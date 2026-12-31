@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Light card</title>
+<meta name="description" content="A slim card that opens a screen of light when you point your phone at it."><meta name="theme-color" content="#1b1c1e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Light card">
+<link rel="preload" href="geist-2b6ba283.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="app-33UMZ4AQ.js">
+<link rel="modulepreload" href="office-HXJZ4MPD.js">
+<link rel="modulepreload" href="chunk-FZUBUGDR.js">
+<style>@font-face{font-family:Geist;src:url(geist-2b6ba283.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
+<style>
+:root{--ink:#f6f6f4;--dim:#b0b2b5;--panel:#1b1c1e;--field:#2b2d30;--line:#ffffff26;--hot:#fff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#22262b;color:var(--ink);color-scheme:dark;font:16px/1.45 "Geist",system-ui,"Noto Sans Myanmar",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;inset:0 0 auto;padding:calc(12px + var(--safe-t)) 16px 34px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:linear-gradient(#0009,#0000);pointer-events:none}
+h1,h2,h3{font-family:"Geist",system-ui,sans-serif;font-weight:600}#top h1{font-size:19px;line-height:1.2;margin:0}#top>div:first-child{flex:1}#top>div:last-child{display:flex;gap:6px;flex:none;}
+#say{margin:3px 0 0;color:var(--ink);font-size:15px;max-width:34ch;text-shadow:0 1px 3px #000}
+#top button{pointer-events:auto;padding:0 14px;white-space:nowrap;border-radius:22px;background:#0008;flex:none}
+#rec{display:inline-flex;align-items:center;gap:7px;color:#fff}#rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff4136}
+</style>
+<canvas id="view" aria-label="Hologram view"></canvas>
+<header id="top"><div><h1>Light card</h1><p id="say" role="status">Loading the 3D view…</p></div><div><button id="hq">Settings</button><button id="moves">Moves</button><button id="help" aria-label="Help">?</button></div></header>
+<style>
+#dock{pointer-events:none;position:fixed;inset:auto 0 0;padding:30px 0 calc(12px + var(--safe-b));background:linear-gradient(#0000,#000b 42%);display:grid;gap:10px;justify-items:center}
+#dock button{pointer-events:auto}#tabs{pointer-events:auto;display:flex;gap:4px;max-width:100%;overflow-x:auto;padding:0 12px;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;padding:0 14px;border-radius:8px;color:#eceded;font-size:16px;}
+#tabs [aria-selected=true]{background:#fff;color:#141517;font-weight:600}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 12px;width:100%;max-width:560px}
+.row button{white-space:nowrap;padding:0 12px;border-radius:10px;background:#ffffff26;flex:0 1 auto;min-height:48px;line-height:1.15}
+.row button[aria-pressed=true]{background:#fff;color:#141517;font-weight:600}.row .main{background:#fff;color:#141517;font-weight:600;padding:0 16px}
+#previewRow{gap:6px}#previewRow button{padding:0 9px;font-size:15px;flex:1 1 auto}
+#shot{width:66px;height:66px;min-height:66px;padding:0;border-radius:50%;background:none;border:4px solid #fff;display:grid;place-items:center;flex:none}
+#shot::before{content:"";width:48px;height:48px;border-radius:50%;background:#ff4136;transition:.2s}#shot.on::before{width:24px;height:24px;border-radius:6px}
+@media(max-height:600px) and (orientation:landscape){#dock{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);align-items:center;padding-inline:max(8px,env(safe-area-inset-left,0px))}.row{padding:0 4px}#shot{width:54px;height:54px;min-height:54px}#shot::before{width:38px;height:38px}}
+</style>
+<nav id="dock">
+<div class="row" id="previewRow"><button class="main" id="start">Use my camera</button><button id="card">Test card</button><button id="turnBtn">Turn it</button><button id="noBtn">Back</button></div>
+<div class="row" id="camRow" hidden><button id="stop">Exit</button><button id="pin" aria-pressed="false">Pin</button><button id="shot" aria-label="Record video"></button><button id="noBtn2">Back</button></div>
+</nav>
+<style>
+.sheet{position:fixed;inset:auto 0 0;max-height:82%;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:18px 18px calc(22px + var(--safe-b));z-index:5;-webkit-user-select:text;user-select:text}
+@media(min-width:720px){.sheet{left:auto;right:20px;bottom:20px;width:440px;border-radius:18px}}
+.sheet h2{font-size:21px;margin:0;line-height:1.2}.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sheet .hd button{padding:0 14px;border-radius:10px;background:var(--field)}
+.sheet p,.sheet li{color:#dfe0e1;margin:0 0 9px}.sheet ol{padding-left:22px;margin:0 0 12px}.sheet h3{font-size:16px;margin:16px 0 6px}
+label{display:block;color:var(--dim);font-size:14px;margin-bottom:10px}
+input,select{display:block;width:100%;min-height:44px;margin-top:3px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--field);font-size:16px;color:var(--ink)}
+#movesSheet ul{list-style:none;padding:0;margin:0}#movesSheet li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);margin:0}#movesSheet li::before{content:"";width:22px;height:22px;border-radius:50%;border:1.5px solid var(--dim)}#movesSheet li.done::before{background:#fff;border-color:#fff}#movesSheet b{font-family:"Geist",system-ui;font-size:18px;display:block;color:#fff}#movesSheet li button{background:var(--field);border-radius:10px;padding:0 13px}
+#saved{position:fixed;inset:0;background:#000c;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;z-index:6}#saved video{max-width:100%;max-height:60vh;border-radius:12px}
+#saved .row button{background:#ffffff26}#saved .row .main{background:var(--hot)}
+.sw{display:flex;width:100%;gap:14px;align-items:center;justify-content:space-between;text-align:left;padding:10px 0;border-top:1px solid var(--line);color:#dfe0e1}.sw b{display:block;color:#fff;font-weight:600}.sw i{flex:none;width:48px;height:28px;border-radius:14px;background:#55585c;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#2f9e5b}.sw[aria-checked=true] i::after{transform:translateX(20px)}#steadyNote{min-height:0;color:#ffd08a;margin:0}
+form{margin:0 0 6px}form button,#out{background:#fff;color:#141517;font-weight:600;border-radius:10px;padding:0 18px}#hqNote{min-height:1.4em;color:#ffd08a}
+</style>
+<section class="sheet" id="hqSheet" hidden aria-label="Settings"><div class="hd"><h2>Settings</h2><button data-close>Close</button></div>
+<h3>Your HQ</h3>
+<div id="hqIn"><p>Sign in with your MyCraft Office account to see your own tasks, your agents' requests, today's routine and your weekly post numbers. Leave the password empty to get a code by email.</p>
+<form id="byPass"><label>Email<input id="mail" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password"></label><button>Sign in</button></form>
+<form id="byCode" hidden><label>Code from the email<input id="code" inputmode="numeric" autocomplete="one-time-code" required></label><button>Sign in</button></form><p id="hqNote" role="status"></p></div>
+<div id="hqOut" hidden><p>Signed in as <b id="hqWho"></b>. The one thing this page can send is your answer to an agent's request. It cannot change your tasks.</p><button id="out">Sign out</button></div>
+<h3>Stocks</h3><label>Symbols, up to 12, with commas between them<input id="stocks" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+<h3>Feel</h3>
+<button class="sw" id="soundBtn" role="switch" aria-checked="true"><span><b>Click sounds</b>A soft click for yes and for back. Your phone's silent switch mutes them.</span><i></i></button>
+<button class="sw" id="steadyBtn" role="switch" aria-checked="true"><span><b>Steady with the motion sensor</b>Holds the screen still when the phone moves in your hand. The phone asks once.</span><i></i></button><p id="steadyNote" role="status"></p></section>
+<section class="sheet" id="movesSheet" hidden aria-label="Moves"><div class="hd"><h2>Moves</h2><button data-close>Close</button></div><ul>
+<li data-move="slide"><span><b>Thumb</b>Slide it on the dark part of the card, like a laptop trackpad. The highlight follows.</span><button>Show me</button></li>
+<li data-move="yes"><span><b>Flick down</b>A quick twist of the wrist or a dip, and straight back. Opens what is highlighted.</span><button>Show me</button></li>
+<li data-move="no"><span><b>Flick up</b>The same, upwards. Goes back.</span><button>Show me</button></li>
+<li data-move="turn"><span><b>Turn the card</b>Long side across gives a bigger screen above it. Upright, it opens to the side.</span><button>Show me</button></li>
+<li data-move="touch"><span><b>Touch the screen</b>Reach into the light with your other hand. Rest a fingertip on something until the ring fills, about half a second.</span><button hidden data-live></button></li>
+<li data-move="pin"><span><b>Pin it</b>Tap Pin, or open the small pin at the top of the first page. The screen stays in place and you can put the card down. Stand the phone on something for the steadiest result.</span><button hidden data-live></button></li>
+<li data-move="answer"><span><b>Answer an agent</b>Open a request under Tasks. Flick down to choose Yes, Later or No, then flick down again to send it. Flick up changes your mind.</span><button hidden data-live></button></li>
+<li data-move="pinch"><span><b>Two thumbs</b>With the card turned, move them apart to zoom into a chart or an agent, together to zoom out. Slide both to move along.</span><button>Show me</button></li></ul>
+<p style="margin-top:10px">Dragging, tapping and pinching on the phone's screen works too.</p></section>
+<section class="sheet" id="helpSheet" hidden aria-label="Help"><div class="hd"><h2>Getting started</h2><button data-close>Close</button></div>
+<ol><li>No card yet? Open this page on a laptop and choose <b>Test card</b>. Moving the mouse over it shows a thumb, a click flicks it down and a right-click flicks it up. Turned, hold Shift for two thumbs.</li><li>On the phone, tap <b>Use my camera</b> and allow it.</li><li>Hold the card upright in your left hand, 25 to 45 cm from the phone, with the row of squares pointing right and your thumb on the dark part. For the right hand, turn the card round: the screen opens to the left.</li></ol>
+<h3>For the steadiest picture</h3><p>Use good light and a matte card. On a laptop, set the brightness to about half and keep reflections off the screen. Two clear squares are enough. If one stays covered, it glows. If the card slips out of sight, the screen waits about two seconds before it closes.</p>
+<h3>Your fingers and the light</h3><p>Once your thumb has touched the dark part, the page knows your skin color and draws your fingers in front of the screen. On a background close to your skin color it leaves this off.</p>
+<h3>Without typing the address</h3><p>Scan the small code on the back with the phone's Camera app, then tap <b>Use my camera</b>. The Camera app cannot show the screen by itself.</p>
+<h3>Prices and agents</h3><p>Prices can be 15 minutes or more behind the market. The office is a small copy: your agents look and behave like the ones in MyCraft Office, but each copy moves on its own.</p>
+<h3>If the camera is blocked</h3><p>Open ar.alacrityresearch.xyz in Safari or Chrome, then allow the camera. Video stays on this phone unless you save or share it.</p>
+</section>
+<div id="saved" hidden><video id="clip" controls playsinline></video><div class="row"><button class="main" id="keep">Save video</button><button id="drop">Discard</button></div><p id="keepNote" hidden></p></div>
+<style>
+#cardView{position:fixed;inset:0;background:#6d6e70;color:#fff;z-index:7;display:grid;place-items:center;padding:70px 12px 12px}
+#cardView svg{width:100%;height:100%;max-height:84vh;overflow:visible;cursor:crosshair}
+#cardMove{transform-box:view-box;transform-origin:center}
+#cardView div{position:absolute;top:calc(8px + var(--safe-t));right:12px;display:flex;gap:8px}#cardView button{background:#141517;color:#fff;border-radius:10px;padding:0 14px}
+#cardView p{position:absolute;left:16px;top:calc(8px + var(--safe-t));margin:0;right:300px;font-size:15px;line-height:1.3}
+@media(max-width:640px){#cardView p{top:calc(58px + var(--safe-t));right:16px}#cardView{padding-top:130px}}
+</style>
+<div id="cardView" hidden><p>On your phone, open ar.alacrityresearch.xyz and tap Use my camera. Here: move the mouse for the thumb, click to flick down, right-click to flick up. When turned, hold Shift for two thumbs.</p><div><button id="cardRot">Turn it</button><button id="cardFlip">Other side</button><button id="cardClose">Close</button></div><svg id="cardArt" viewBox="-56 -56 112 112" role="img" aria-label="Card pattern for testing"><g id="cardMove"><g id="cardTurn"><g id="cardFace"></g><path id="thumb" fill="none" stroke="#d9a07f" stroke-width="15" stroke-linecap="round" style="display:none;pointer-events:none"/></g></g></svg></div>
+<script type="module" src="app-33UMZ4AQ.js"></script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}))</script>
+</body>
+</html>
