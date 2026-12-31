@@ -1,6 +1,6 @@
-# Light card
+# Hologram card
 
-A slim card that opens a screen of light when you point your phone at it. Live at https://ar.alacrityresearch.xyz
+The Light card app: a slim card that opens a screen of light when you point your phone at it. Live at https://ar.alacrityresearch.xyz
 
 - `src/` the app. `public/` files copied as they are (font, web address).
 - `npm install && npm run build` makes the finished site in `dist/`.
