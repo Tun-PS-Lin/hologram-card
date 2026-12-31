@@ -1,6 +1,6 @@
 // Keeps the app on the phone, so it opens at once and still opens on a bad connection. The page itself is always checked
 // for a newer version first; the other files carry a fingerprint in their names, so a kept copy is never out of date.
-const KEEP = 'light-card-eed2f4d9', FILES = ["./","app-33UMZ4AQ.js","office-HXJZ4MPD.js","chunk-FZUBUGDR.js","geist-2b6ba283.woff2"];
+const KEEP = 'light-card-9b07dfd7', FILES = ["./","app-NQ6FQLYV.js","office-HXJZ4MPD.js","chunk-FZUBUGDR.js","geist-2b6ba283.woff2"];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(KEEP).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('light-card-') && n !== KEEP).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
